@@ -1,3 +1,5 @@
+const { ListTablesCommand } = require('@aws-sdk/client-dynamodb');
+
 async function healthRoutes(fastify, options) {
   // GET /health
   fastify.get('/', async (request, reply) => {
@@ -12,11 +14,8 @@ async function healthRoutes(fastify, options) {
   // GET /health/ready
   fastify.get('/ready', async (request, reply) => {
     try {
-      // Check DynamoDB connection
-      await fastify.dynamodb.send({
-        TableName: 'UserPreferences',
-        Limit: 1
-      });
+      // Check DynamoDB connection using ListTablesCommand
+      await fastify.dynamodbClient.send(new ListTablesCommand({}));
       
       return reply.status(200).send({
         status: 'ready',

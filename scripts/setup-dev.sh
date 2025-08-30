@@ -40,7 +40,7 @@ fi
 
 # Start DynamoDB Local
 echo "🗄️  Starting DynamoDB Local..."
-docker-compose up -d
+docker compose up -d
 
 # Wait for DynamoDB to be ready
 echo "⏳ Waiting for DynamoDB Local to be ready..."

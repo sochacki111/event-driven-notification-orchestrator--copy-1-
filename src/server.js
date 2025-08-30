@@ -6,8 +6,7 @@ dotenv.config();
 
 const app = fastify({
   logger: {
-    level: process.env.LOG_LEVEL || 'info',
-    prettyPrint: process.env.NODE_ENV === 'development'
+    level: process.env.LOG_LEVEL || 'info'
   }
 });
 

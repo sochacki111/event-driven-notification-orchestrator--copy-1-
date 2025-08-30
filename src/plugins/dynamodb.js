@@ -1,6 +1,6 @@
 const fp = require('fastify-plugin');
-const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
-const { DynamoDBDocumentClient, CreateTableCommand, DescribeTableCommand } = require('@aws-sdk/lib-dynamodb');
+const { DynamoDBClient, CreateTableCommand, DescribeTableCommand } = require('@aws-sdk/client-dynamodb');
+const { DynamoDBDocumentClient } = require('@aws-sdk/lib-dynamodb');
 
 async function dynamodbPlugin(fastify, options) {
   const client = new DynamoDBClient({
@@ -64,7 +64,8 @@ async function createTablesIfNotExist(docClient, client) {
     } catch (error) {
       if (error.name === 'ResourceNotFoundException') {
         console.log(`Creating table ${table.TableName}...`);
-        await client.send(new CreateTableCommand(table));
+        // Use docClient for CreateTableCommand
+        await docClient.send(new CreateTableCommand(table));
         console.log(`Table ${table.TableName} created successfully`);
       } else {
         throw error;

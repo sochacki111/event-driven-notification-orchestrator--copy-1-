@@ -1,0 +1,88 @@
+const fp = require('fastify-plugin');
+const Joi = require('joi');
+
+async function validationPlugin(fastify, options) {
+  // Event schema
+  const eventSchema = Joi.object({
+    eventId: Joi.string().required(),
+    userId: Joi.string().required(),
+    eventType: Joi.string().required(),
+    timestamp: Joi.string().isoDate().required(),
+    payload: Joi.object().required()
+  });
+
+  // User preference schema
+  const userPreferenceSchema = Joi.object({
+    userId: Joi.string().required(),
+    eventType: Joi.string().required(),
+    enabled: Joi.boolean().required(),
+    channels: Joi.array().items(Joi.string().valid('email', 'sms', 'push')).min(1).required()
+  });
+
+  // DND window schema
+  const dndWindowSchema = Joi.object({
+    userId: Joi.string().required(),
+    windowId: Joi.string().optional(),
+    daysOfWeek: Joi.array().items(Joi.number().min(0).max(6)).min(1).required(),
+    startTime: Joi.string().pattern(/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/).required(),
+    endTime: Joi.string().pattern(/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/).required(),
+    timezone: Joi.string().default('UTC')
+  });
+
+  // Add schemas to fastify
+  fastify.addSchema({
+    $id: 'event',
+    type: 'object',
+    properties: {
+      eventId: { type: 'string' },
+      userId: { type: 'string' },
+      eventType: { type: 'string' },
+      timestamp: { type: 'string', format: 'date-time' },
+      payload: { type: 'object' }
+    },
+    required: ['eventId', 'userId', 'eventType', 'timestamp', 'payload']
+  });
+
+  fastify.addSchema({
+    $id: 'userPreference',
+    type: 'object',
+    properties: {
+      userId: { type: 'string' },
+      eventType: { type: 'string' },
+      enabled: { type: 'boolean' },
+      channels: { 
+        type: 'array',
+        items: { type: 'string', enum: ['email', 'sms', 'push'] },
+        minItems: 1
+      }
+    },
+    required: ['userId', 'eventType', 'enabled', 'channels']
+  });
+
+  fastify.addSchema({
+    $id: 'dndWindow',
+    type: 'object',
+    properties: {
+      userId: { type: 'string' },
+      windowId: { type: 'string' },
+      daysOfWeek: { 
+        type: 'array',
+        items: { type: 'number', minimum: 0, maximum: 6 },
+        minItems: 1
+      },
+      startTime: { type: 'string', pattern: '^([01]?[0-9]|2[0-3]):[0-5][0-9]$' },
+      endTime: { type: 'string', pattern: '^([01]?[0-9]|2[0-3]):[0-5][0-9]$' },
+      timezone: { type: 'string', default: 'UTC' }
+    },
+    required: ['userId', 'daysOfWeek', 'startTime', 'endTime']
+  });
+
+  // Store schemas for use in routes
+  fastify.decorate('schemas', {
+    event: eventSchema,
+    userPreference: userPreferenceSchema,
+    dndWindow: dndWindowSchema
+  });
+}
+
+module.exports = fp(validationPlugin);

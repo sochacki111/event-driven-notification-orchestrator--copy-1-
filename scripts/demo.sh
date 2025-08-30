@@ -15,6 +15,7 @@ echo ""
 echo "🔍 Checking if service is running..."
 if ! curl -s "$BASE_URL/health" > /dev/null; then
     echo "❌ Service is not running. Please start it with 'npm run dev' first."
+    echo "   Make sure to build the project first with 'npm run build'"
     exit 1
 fi
 echo "✅ Service is running!"

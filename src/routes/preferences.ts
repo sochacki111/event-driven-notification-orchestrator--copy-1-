@@ -1,0 +1,113 @@
+import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { UserPreference } from '../types';
+import { UserPreferencesService } from '../services/userPreferencesService';
+
+interface PreferenceRequest {
+  Body: UserPreference;
+}
+
+interface PreferenceParams {
+  userId: string;
+  eventType: string;
+}
+
+export default async function preferenceRoutes(fastify: FastifyInstance) {
+  const userPreferencesService = new UserPreferencesService(fastify.dynamodb);
+
+  // POST /api/v1/preferences
+  fastify.post<PreferenceRequest>('/', {
+    schema: {
+      body: { $ref: 'userPreference' }
+    }
+  }, async (request: FastifyRequest<PreferenceRequest>, reply: FastifyReply) => {
+    try {
+      const preference = request.body;
+      const result = await userPreferencesService.setPreference(preference);
+      return reply.status(201).send(result);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to set preference';
+      fastify.log.error(`Error setting preference: ${errorMessage}`);
+      return reply.status(500).send({
+        error: 'Internal Server Error',
+        message: errorMessage
+      });
+    }
+  });
+
+  // GET /api/v1/preferences/:userId
+  fastify.get<{ Params: { userId: string } }>('/:userId', async (request, reply) => {
+    try {
+      const { userId } = request.params;
+      const preferences = await userPreferencesService.getUserPreferences(userId);
+      return reply.status(200).send(preferences);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to get preferences';
+      fastify.log.error(`Error getting preferences: ${errorMessage}`);
+      return reply.status(500).send({
+        error: 'Internal Server Error',
+        message: errorMessage
+      });
+    }
+  });
+
+  // GET /api/v1/preferences/:userId/:eventType
+  fastify.get<{ Params: PreferenceParams }>('/:userId/:eventType', async (request, reply) => {
+    try {
+      const { userId, eventType } = request.params;
+      const preference = await userPreferencesService.getPreference(userId, eventType);
+      
+      if (!preference) {
+        return reply.status(404).send({
+          error: 'Not Found',
+          message: 'Preference not found'
+        });
+      }
+      
+      return reply.status(200).send(preference);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to get preference';
+      fastify.log.error(`Error getting preference: ${errorMessage}`);
+      return reply.status(500).send({
+        error: 'Internal Server Error',
+        message: errorMessage
+      });
+    }
+  });
+
+  // PUT /api/v1/preferences/:userId/:eventType
+  fastify.put<{ Params: PreferenceParams; Body: UserPreference }>('/:userId/:eventType', {
+    schema: {
+      body: { $ref: 'userPreference' }
+    }
+  }, async (request, reply) => {
+    try {
+      const { userId, eventType } = request.params;
+      const preference = { ...request.body, userId, eventType };
+      const result = await userPreferencesService.updatePreference(preference);
+      return reply.status(200).send(result);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to update preference';
+      fastify.log.error(`Error updating preference: ${errorMessage}`);
+      return reply.status(500).send({
+        error: 'Internal Server Error',
+        message: errorMessage
+      });
+    }
+  });
+
+  // DELETE /api/v1/preferences/:userId/:eventType
+  fastify.delete<{ Params: PreferenceParams }>('/:userId/:eventType', async (request, reply) => {
+    try {
+      const { userId, eventType } = request.params;
+      await userPreferencesService.deletePreference(userId, eventType);
+      return reply.status(204).send();
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to delete preference';
+      fastify.log.error(`Error deleting preference: ${errorMessage}`);
+      return reply.status(500).send({
+        error: 'Internal Server Error',
+        message: errorMessage
+      });
+    }
+  });
+}

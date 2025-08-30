@@ -59,6 +59,12 @@ A complete, production-ready microservice for orchestrating notifications based 
 - Docker & Docker Compose
 - npm or yarn
 
+### Technology Stack
+- **TypeScript**: For type safety and better development experience
+- **Fastify**: High-performance web framework
+- **DynamoDB**: NoSQL database with optimized schema design
+- **AWS SDK v3**: Modern JavaScript SDK for DynamoDB interactions
+
 ### Quick Setup
 ```bash
 # 1. Clone and setup
@@ -66,10 +72,13 @@ git clone <repository-url>
 cd event-driven-notification-orchestrator
 ./scripts/setup-dev.sh
 
-# 2. Start the service
+# 2. Build the project
+npm run build
+
+# 3. Start the service
 npm run dev
 
-# 3. Run the demo
+# 4. Run the demo
 ./scripts/demo.sh
 ```
 
@@ -80,6 +89,9 @@ npm install
 
 # Start DynamoDB Local
 docker-compose up -d
+
+# Build the project
+npm run build
 
 # Start service
 npm run dev

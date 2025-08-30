@@ -29,6 +29,7 @@ The service follows a clean, layered architecture:
 - **NotificationOrchestrator**: Main business logic for processing events and making notification decisions
 - **UserPreferencesService**: Manages user notification preferences
 - **DndWindowsService**: Handles Do Not Disturb window operations
+- **TypeScript**: For type safety and better development experience
 - **Fastify Framework**: High-performance web framework with built-in validation
 
 ## DynamoDB Schema Design
@@ -214,9 +215,17 @@ docker-compose up -d
 
 This starts DynamoDB Local on port 8000.
 
-### 5. Run the Service
+### 5. Build the Project
 
-**Development mode**:
+```bash
+npm run build
+```
+
+This compiles TypeScript to JavaScript in the `dist/` directory.
+
+### 6. Run the Service
+
+**Development mode** (with hot reload):
 ```bash
 npm run dev
 ```
@@ -229,6 +238,8 @@ npm start
 The service will be available at `http://localhost:3000`.
 
 ## Testing
+
+**Note**: Tests are currently being converted to TypeScript. The test suite will be updated in the next iteration.
 
 ### Run All Tests
 
@@ -303,6 +314,39 @@ curl -X POST http://localhost:3000/api/v1/events \
   }'
 ```
 
+## Development
+
+### Project Structure
+
+```
+src/
+├── types/            # TypeScript type definitions
+│   └── index.ts      # Main type definitions
+├── plugins/          # Fastify plugins
+│   ├── dynamodb.ts   # DynamoDB connection and table creation
+│   └── validation.ts # Request validation schemas
+├── services/         # Business logic services
+│   ├── notificationOrchestrator.ts # Core notification logic
+│   ├── userPreferencesService.ts   # User preferences management
+│   └── dndWindowsService.ts        # DND window management
+├── routes/           # API route handlers
+│   ├── events.ts     # Event ingestion endpoint
+│   ├── preferences.ts # User preferences endpoints
+│   ├── dndWindows.ts # DND window endpoints
+│   └── health.ts     # Health check endpoints
+└── server.ts         # Main application entry point
+```
+
+### TypeScript Configuration
+
+The project uses TypeScript with strict mode enabled for better type safety:
+
+- **Target**: ES2022
+- **Module**: CommonJS
+- **Strict Mode**: Enabled with additional safety checks
+- **Source Maps**: Enabled for debugging
+- **Declaration Files**: Generated for better IDE support
+
 ## Assumptions and Design Decisions
 
 ### 1. Time Handling
@@ -344,6 +388,20 @@ DYNAMODB_ACCESS_KEY_ID=<your-access-key>
 DYNAMODB_SECRET_ACCESS_KEY=<your-secret-key>
 ```
 
+### Build and Deploy
+
+1. **Build the project**:
+   ```bash
+   npm run build
+   ```
+
+2. **Start the service**:
+   ```bash
+   npm start
+   ```
+
+The compiled JavaScript will be in the `dist/` directory.
+
 ### Health Checks
 
 The service provides health check endpoints that can be used by load balancers and monitoring systems:
@@ -364,9 +422,17 @@ Consider implementing:
 1. Fork the repository
 2. Create a feature branch
 3. Make your changes
-4. Add tests for new functionality
-5. Ensure all tests pass
-6. Submit a pull request
+4. **Ensure TypeScript compilation passes**: `npm run build`
+5. Add tests for new functionality
+6. Ensure all tests pass: `npm test`
+7. Submit a pull request
+
+### Development Workflow
+
+- **TypeScript**: All new code must be written in TypeScript
+- **Types**: Define proper types for all new interfaces and functions
+- **Build**: Always run `npm run build` before committing
+- **Tests**: Maintain test coverage for new functionality
 
 ## License
 

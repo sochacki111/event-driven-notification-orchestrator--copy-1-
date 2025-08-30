@@ -1,9 +1,11 @@
-const fp = require('fastify-plugin');
-const Joi = require('joi');
+import fp from 'fastify-plugin';
+import { FastifyInstance } from 'fastify';
+import Joi from 'joi';
+import { Event, UserPreference, DndWindow } from '../types';
 
-async function validationPlugin(fastify, options) {
+async function validationPlugin(fastify: FastifyInstance) {
   // Event schema
-  const eventSchema = Joi.object({
+  const eventSchema = Joi.object<Event>({
     eventId: Joi.string().required(),
     userId: Joi.string().required(),
     eventType: Joi.string().required(),
@@ -12,7 +14,7 @@ async function validationPlugin(fastify, options) {
   });
 
   // User preference schema
-  const userPreferenceSchema = Joi.object({
+  const userPreferenceSchema = Joi.object<UserPreference>({
     userId: Joi.string().required(),
     eventType: Joi.string().required(),
     enabled: Joi.boolean().required(),
@@ -20,7 +22,7 @@ async function validationPlugin(fastify, options) {
   });
 
   // DND window schema
-  const dndWindowSchema = Joi.object({
+  const dndWindowSchema = Joi.object<DndWindow>({
     userId: Joi.string().required(),
     windowId: Joi.string().optional(),
     daysOfWeek: Joi.array().items(Joi.number().min(0).max(6)).min(1).required(),
@@ -50,7 +52,7 @@ async function validationPlugin(fastify, options) {
       userId: { type: 'string' },
       eventType: { type: 'string' },
       enabled: { type: 'boolean' },
-      channels: { 
+      channels: {
         type: 'array',
         items: { type: 'string', enum: ['email', 'sms', 'push'] },
         minItems: 1
@@ -65,7 +67,7 @@ async function validationPlugin(fastify, options) {
     properties: {
       userId: { type: 'string' },
       windowId: { type: 'string' },
-      daysOfWeek: { 
+      daysOfWeek: {
         type: 'array',
         items: { type: 'number', minimum: 0, maximum: 6 },
         minItems: 1
@@ -85,4 +87,4 @@ async function validationPlugin(fastify, options) {
   });
 }
 
-module.exports = fp(validationPlugin);
+export default fp(validationPlugin);

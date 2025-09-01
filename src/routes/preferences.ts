@@ -17,7 +17,24 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
   // POST /api/v1/preferences
   fastify.post<PreferenceRequest>('/', {
     schema: {
-      body: { $ref: 'userPreference' }
+      body: { $ref: 'userPreference' },
+      response: {
+        201: { $ref: 'userPreference' },
+        400: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        },
+        500: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        }
+      }
     }
   }, async (request: FastifyRequest<PreferenceRequest>, reply: FastifyReply) => {
     try {
@@ -35,7 +52,30 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
   });
 
   // GET /api/v1/preferences/:userId
-  fastify.get<{ Params: { userId: string } }>('/:userId', async (request, reply) => {
+  fastify.get<{ Params: { userId: string } }>('/:userId', {
+    schema: {
+      params: {
+        type: 'object',
+        properties: {
+          userId: { type: 'string' }
+        },
+        required: ['userId']
+      },
+      response: {
+        200: {
+          type: 'array',
+          items: { $ref: 'userPreference' }
+        },
+        500: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, async (request, reply) => {
     try {
       const { userId } = request.params;
       const preferences = await userPreferencesService.getUserPreferences(userId);
@@ -51,18 +91,46 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
   });
 
   // GET /api/v1/preferences/:userId/:eventType
-  fastify.get<{ Params: PreferenceParams }>('/:userId/:eventType', async (request, reply) => {
+  fastify.get<{ Params: PreferenceParams }>('/:userId/:eventType', {
+    schema: {
+      params: {
+        type: 'object',
+        properties: {
+          userId: { type: 'string' },
+          eventType: { type: 'string' }
+        },
+        required: ['userId', 'eventType']
+      },
+      response: {
+        200: { $ref: 'userPreference' },
+        404: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        },
+        500: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, async (request, reply) => {
     try {
       const { userId, eventType } = request.params;
       const preference = await userPreferencesService.getPreference(userId, eventType);
-      
+
       if (!preference) {
         return reply.status(404).send({
           error: 'Not Found',
           message: 'Preference not found'
         });
       }
-      
+
       return reply.status(200).send(preference);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to get preference';
@@ -77,7 +145,32 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
   // PUT /api/v1/preferences/:userId/:eventType
   fastify.put<{ Params: PreferenceParams; Body: UserPreference }>('/:userId/:eventType', {
     schema: {
-      body: { $ref: 'userPreference' }
+      params: {
+        type: 'object',
+        properties: {
+          userId: { type: 'string' },
+          eventType: { type: 'string' }
+        },
+        required: ['userId', 'eventType']
+      },
+      body: { $ref: 'userPreference' },
+      response: {
+        200: { $ref: 'userPreference' },
+        400: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        },
+        500: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        }
+      }
     }
   }, async (request, reply) => {
     try {
@@ -96,7 +189,30 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
   });
 
   // DELETE /api/v1/preferences/:userId/:eventType
-  fastify.delete<{ Params: PreferenceParams }>('/:userId/:eventType', async (request, reply) => {
+  fastify.delete<{ Params: PreferenceParams }>('/:userId/:eventType', {
+    schema: {
+      params: {
+        type: 'object',
+        properties: {
+          userId: { type: 'string' },
+          eventType: { type: 'string' }
+        },
+        required: ['userId', 'eventType']
+      },
+      response: {
+        204: {
+          type: 'null'
+        },
+        500: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, async (request, reply) => {
     try {
       const { userId, eventType } = request.params;
       await userPreferencesService.deletePreference(userId, eventType);

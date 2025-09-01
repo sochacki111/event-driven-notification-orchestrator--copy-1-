@@ -17,7 +17,24 @@ export default async function dndWindowRoutes(fastify: FastifyInstance) {
   // POST /api/v1/dnd-windows
   fastify.post<DndWindowRequest>('/', {
     schema: {
-      body: { $ref: 'dndWindow' }
+      body: { $ref: 'dndWindow' },
+      response: {
+        201: { $ref: 'dndWindow' },
+        400: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        },
+        500: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        }
+      }
     }
   }, async (request: FastifyRequest<DndWindowRequest>, reply: FastifyReply) => {
     try {
@@ -35,7 +52,30 @@ export default async function dndWindowRoutes(fastify: FastifyInstance) {
   });
 
   // GET /api/v1/dnd-windows/:userId
-  fastify.get<{ Params: { userId: string } }>('/:userId', async (request, reply) => {
+  fastify.get<{ Params: { userId: string } }>('/:userId', {
+    schema: {
+      params: {
+        type: 'object',
+        properties: {
+          userId: { type: 'string' }
+        },
+        required: ['userId']
+      },
+      response: {
+        200: {
+          type: 'array',
+          items: { $ref: 'dndWindow' }
+        },
+        500: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, async (request, reply) => {
     try {
       const { userId } = request.params;
       const windows = await dndWindowsService.getWindows(userId);
@@ -53,7 +93,32 @@ export default async function dndWindowRoutes(fastify: FastifyInstance) {
   // PUT /api/v1/dnd-windows/:userId/:windowId
   fastify.put<{ Params: DndWindowParams; Body: DndWindow }>('/:userId/:windowId', {
     schema: {
-      body: { $ref: 'dndWindow' }
+      params: {
+        type: 'object',
+        properties: {
+          userId: { type: 'string' },
+          windowId: { type: 'string' }
+        },
+        required: ['userId', 'windowId']
+      },
+      body: { $ref: 'dndWindow' },
+      response: {
+        200: { $ref: 'dndWindow' },
+        400: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        },
+        500: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        }
+      }
     }
   }, async (request, reply) => {
     try {
@@ -72,7 +137,30 @@ export default async function dndWindowRoutes(fastify: FastifyInstance) {
   });
 
   // DELETE /api/v1/dnd-windows/:userId/:windowId
-  fastify.delete<{ Params: DndWindowParams }>('/:userId/:windowId', async (request, reply) => {
+  fastify.delete<{ Params: DndWindowParams }>('/:userId/:windowId', {
+    schema: {
+      params: {
+        type: 'object',
+        properties: {
+          userId: { type: 'string' },
+          windowId: { type: 'string' }
+        },
+        required: ['userId', 'windowId']
+      },
+      response: {
+        204: {
+          type: 'null'
+        },
+        500: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, async (request, reply) => {
     try {
       const { userId, windowId } = request.params;
       await dndWindowsService.deleteWindow(userId, windowId);
@@ -88,17 +176,47 @@ export default async function dndWindowRoutes(fastify: FastifyInstance) {
   });
 
   // GET /api/v1/dnd-windows/:userId/status
-  fastify.get<{ Params: { userId: string } }>('/:userId/status', async (request, reply) => {
+  fastify.get<{ Params: { userId: string } }>('/:userId/status', {
+    schema: {
+      params: {
+        type: 'object',
+        properties: {
+          userId: { type: 'string' }
+        },
+        required: ['userId']
+      },
+      response: {
+        200: {
+          type: 'object',
+          properties: {
+            userId: { type: 'string' },
+            isDndActive: { type: 'boolean' },
+            activeWindows: {
+              type: 'array',
+              items: { $ref: 'dndWindow' }
+            }
+          }
+        },
+        500: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        }
+      }
+    }
+  }, async (request, reply) => {
     try {
       const { userId } = request.params;
       const activeWindows = await dndWindowsService.isDndActive(userId);
-      
+
       const status: DndStatus = {
         userId,
         isDndActive: activeWindows.length > 0,
         activeWindows
       };
-      
+
       return reply.status(200).send(status);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to check DND status';

@@ -16,7 +16,44 @@ export default async function eventRoutes(fastify: FastifyInstance) {
   // POST /api/v1/events
   fastify.post<EventRequest>('/', {
     schema: {
-      body: { $ref: 'event' }
+      body: { $ref: 'event' },
+      response: {
+        202: {
+          type: 'object',
+          properties: {
+            decision: { type: 'string', enum: ['PROCESS_NOTIFICATION'] },
+            eventId: { type: 'string' },
+            userId: { type: 'string' },
+            channels: {
+              type: 'array',
+              items: { type: 'string', enum: ['email', 'sms', 'push'] }
+            }
+          }
+        },
+        200: {
+          type: 'object',
+          properties: {
+            decision: { type: 'string', enum: ['DO_NOT_NOTIFY'] },
+            eventId: { type: 'string' },
+            userId: { type: 'string' },
+            reason: { type: 'string', enum: ['DND_ACTIVE', 'USER_UNSUBSCRIBED', 'NO_CHANNELS_CONFIGURED'] }
+          }
+        },
+        400: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        },
+        500: {
+          type: 'object',
+          properties: {
+            error: { type: 'string' },
+            message: { type: 'string' }
+          }
+        }
+      }
     }
   }, async (request: FastifyRequest<EventRequest>, reply: FastifyReply) => {
     try {

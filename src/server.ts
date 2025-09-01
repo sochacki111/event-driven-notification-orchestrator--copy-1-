@@ -13,6 +13,7 @@ const app: FastifyInstance = fastify({
 // Register plugins
 app.register(import('./plugins/dynamodb'));
 app.register(import('./plugins/validation'));
+app.register(import('./plugins/swagger'));
 
 // Register routes
 app.register(import('./routes/events'), { prefix: '/api/v1/events' });

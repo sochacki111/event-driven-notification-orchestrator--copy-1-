@@ -1,14 +1,26 @@
 import fp from 'fastify-plugin';
 import { FastifyInstance } from 'fastify';
 import Joi from 'joi';
-import { Event, UserPreference, DndWindow } from '../types';
+import { Event, UserPreference, DndWindow, EventType } from '../types';
 
 async function validationPlugin(fastify: FastifyInstance) {
+  // Valid event types
+  const validEventTypes: EventType[] = [
+    'item_shipped',
+    'invoice_generated', 
+    'new_feature_announcement',
+    'security_alert',
+    'payment_completed',
+    'account_updated',
+    'order_cancelled',
+    'subscription_renewed'
+  ];
+
   // Event schema
   const eventSchema = Joi.object<Event>({
     eventId: Joi.string().required(),
     userId: Joi.string().required(),
-    eventType: Joi.string().required(),
+    eventType: Joi.string().valid(...validEventTypes).required(),
     timestamp: Joi.string().isoDate().required(),
     payload: Joi.object().required()
   });
@@ -16,7 +28,7 @@ async function validationPlugin(fastify: FastifyInstance) {
   // User preference schema
   const userPreferenceSchema = Joi.object<UserPreference>({
     userId: Joi.string().required(),
-    eventType: Joi.string().required(),
+    eventType: Joi.string().valid(...validEventTypes).required(),
     enabled: Joi.boolean().required(),
     channels: Joi.array().items(Joi.string().valid('email', 'sms', 'push')).min(1).required()
   });
@@ -38,7 +50,7 @@ async function validationPlugin(fastify: FastifyInstance) {
     properties: {
       eventId: { type: 'string' },
       userId: { type: 'string' },
-      eventType: { type: 'string' },
+      eventType: { type: 'string', enum: validEventTypes },
       timestamp: { type: 'string', format: 'date-time' },
       payload: { type: 'object' }
     },
@@ -50,7 +62,7 @@ async function validationPlugin(fastify: FastifyInstance) {
     type: 'object',
     properties: {
       userId: { type: 'string' },
-      eventType: { type: 'string' },
+      eventType: { type: 'string', enum: validEventTypes },
       enabled: { type: 'boolean' },
       channels: {
         type: 'array',

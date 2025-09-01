@@ -1,8 +1,18 @@
 // Event types
+export type EventType = 
+  | 'item_shipped' 
+  | 'invoice_generated' 
+  | 'new_feature_announcement' 
+  | 'security_alert'
+  | 'payment_completed'
+  | 'account_updated'
+  | 'order_cancelled'
+  | 'subscription_renewed';
+
 export interface Event {
   eventId: string;
   userId: string;
-  eventType: string;
+  eventType: EventType;
   timestamp: string;
   payload: Record<string, any>;
 }
@@ -10,7 +20,7 @@ export interface Event {
 // User preference types
 export interface UserPreference {
   userId: string;
-  eventType: string;
+  eventType: EventType;
   enabled: boolean;
   channels: NotificationChannel[];
 }

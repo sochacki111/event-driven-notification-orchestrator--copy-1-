@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
-import { UserPreference } from '../types';
+import { UserPreference, EventType } from '../types';
 import { UserPreferencesService } from '../services/userPreferencesService';
 
 interface PreferenceRequest {
@@ -8,7 +8,7 @@ interface PreferenceRequest {
 
 interface PreferenceParams {
   userId: string;
-  eventType: string;
+  eventType: EventType;
 }
 
 export default async function preferenceRoutes(fastify: FastifyInstance) {

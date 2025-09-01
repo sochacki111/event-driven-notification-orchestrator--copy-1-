@@ -17,6 +17,8 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
   // POST /api/v1/preferences
   fastify.post<PreferenceRequest>('/', {
     schema: {
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['preferences'],
       body: { $ref: 'userPreference' },
       response: {
         201: { $ref: 'userPreference' },
@@ -54,6 +56,8 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
   // GET /api/v1/preferences/:userId
   fastify.get<{ Params: { userId: string } }>('/:userId', {
     schema: {
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['preferences'],
       params: {
         type: 'object',
         properties: {
@@ -93,6 +97,8 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
   // GET /api/v1/preferences/:userId/:eventType
   fastify.get<{ Params: PreferenceParams }>('/:userId/:eventType', {
     schema: {
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['preferences'],
       params: {
         type: 'object',
         properties: {
@@ -145,6 +151,8 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
   // PUT /api/v1/preferences/:userId/:eventType
   fastify.put<{ Params: PreferenceParams; Body: UserPreference }>('/:userId/:eventType', {
     schema: {
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['preferences'],
       params: {
         type: 'object',
         properties: {
@@ -191,6 +199,8 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
   // DELETE /api/v1/preferences/:userId/:eventType
   fastify.delete<{ Params: PreferenceParams }>('/:userId/:eventType', {
     schema: {
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['preferences'],
       params: {
         type: 'object',
         properties: {

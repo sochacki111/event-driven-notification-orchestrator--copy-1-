@@ -6,6 +6,8 @@ export default async function healthRoutes(fastify: FastifyInstance) {
   // GET /health
   fastify.get('/', {
     schema: {
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['health'],
       response: {
         200: {
           type: 'object',
@@ -32,6 +34,8 @@ export default async function healthRoutes(fastify: FastifyInstance) {
   // GET /health/ready
   fastify.get('/ready', {
     schema: {
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['health'],
       response: {
         200: {
           type: 'object',

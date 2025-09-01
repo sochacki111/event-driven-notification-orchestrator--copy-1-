@@ -17,6 +17,8 @@ export default async function dndWindowRoutes(fastify: FastifyInstance) {
   // POST /api/v1/dnd-windows
   fastify.post<DndWindowRequest>('/', {
     schema: {
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['dnd-windows'],
       body: { $ref: 'dndWindow' },
       response: {
         201: { $ref: 'dndWindow' },
@@ -54,6 +56,8 @@ export default async function dndWindowRoutes(fastify: FastifyInstance) {
   // GET /api/v1/dnd-windows/:userId
   fastify.get<{ Params: { userId: string } }>('/:userId', {
     schema: {
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['dnd-windows'],
       params: {
         type: 'object',
         properties: {
@@ -93,6 +97,8 @@ export default async function dndWindowRoutes(fastify: FastifyInstance) {
   // PUT /api/v1/dnd-windows/:userId/:windowId
   fastify.put<{ Params: DndWindowParams; Body: DndWindow }>('/:userId/:windowId', {
     schema: {
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['dnd-windows'],
       params: {
         type: 'object',
         properties: {
@@ -139,6 +145,8 @@ export default async function dndWindowRoutes(fastify: FastifyInstance) {
   // DELETE /api/v1/dnd-windows/:userId/:windowId
   fastify.delete<{ Params: DndWindowParams }>('/:userId/:windowId', {
     schema: {
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['dnd-windows'],
       params: {
         type: 'object',
         properties: {
@@ -178,6 +186,8 @@ export default async function dndWindowRoutes(fastify: FastifyInstance) {
   // GET /api/v1/dnd-windows/:userId/status
   fastify.get<{ Params: { userId: string } }>('/:userId/status', {
     schema: {
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['dnd-windows'],
       params: {
         type: 'object',
         properties: {

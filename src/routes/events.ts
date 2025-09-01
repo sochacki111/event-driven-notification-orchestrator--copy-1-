@@ -17,6 +17,8 @@ export default async function eventRoutes(fastify: FastifyInstance) {
   fastify.post<EventRequest>('/', {
     schema: {
       body: { $ref: 'event' },
+      // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
+      tags: ['events'],
       response: {
         202: {
           type: 'object',

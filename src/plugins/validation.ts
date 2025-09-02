@@ -33,14 +33,15 @@ async function validationPlugin(fastify: FastifyInstance) {
     channels: Joi.array().items(Joi.string().valid('email', 'sms', 'push')).min(1).required()
   });
 
-  // DND window schema
+  // DND window schema (floating time - always local to user)
   const dndWindowSchema = Joi.object<DndWindow>({
     userId: Joi.string().required(),
     windowId: Joi.string().optional(),
     daysOfWeek: Joi.array().items(Joi.number().min(0).max(6)).min(1).required(),
     startTime: Joi.string().pattern(/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/).required(),
     endTime: Joi.string().pattern(/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/).required(),
-    timezone: Joi.string().default('UTC')
+    createdAt: Joi.string().isoDate().optional(),
+    updatedAt: Joi.string().isoDate().optional()
   });
 
   // Add schemas to fastify
@@ -86,7 +87,8 @@ async function validationPlugin(fastify: FastifyInstance) {
       },
       startTime: { type: 'string', pattern: '^([01]?[0-9]|2[0-3]):[0-5][0-9]$' },
       endTime: { type: 'string', pattern: '^([01]?[0-9]|2[0-3]):[0-5][0-9]$' },
-      timezone: { type: 'string', default: 'UTC' }
+      createdAt: { type: 'string', format: 'date-time' },
+      updatedAt: { type: 'string', format: 'date-time' }
     },
     required: ['userId', 'daysOfWeek', 'startTime', 'endTime']
   });

@@ -1,5 +1,6 @@
 import { DynamoDBDocumentClient, PutCommand, QueryCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { DndWindow } from '../types';
+import { getDay, getHours, getMinutes } from 'date-fns';
 import crypto from 'crypto';
 
 export class DndWindowsService {
@@ -9,7 +10,8 @@ export class DndWindowsService {
     const windowWithId: DndWindow = {
       ...window,
       windowId: window.windowId || crypto.randomUUID(),
-      timezone: window.timezone || 'UTC'
+      createdAt: window.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
 
     const params = {
@@ -39,7 +41,18 @@ export class DndWindowsService {
       throw new Error('Window ID is required for updates');
     }
 
-    return this.createWindow(window);
+    const updatedWindow: DndWindow = {
+      ...window,
+      updatedAt: new Date().toISOString()
+    };
+
+    const params = {
+      TableName: 'DoNotDisturbWindows',
+      Item: updatedWindow
+    };
+
+    await this.docClient.send(new PutCommand(params));
+    return updatedWindow;
   }
 
   async deleteWindow(userId: string, windowId: string): Promise<void> {
@@ -54,16 +67,28 @@ export class DndWindowsService {
     await this.docClient.send(new DeleteCommand(params));
   }
 
+  /**
+   * Floating Time DND Check
+   * Checks if user is in DND based on their current LOCAL time
+   * wherever they are in the world.
+   * 
+   * Example: User sets DND 22:00-06:00 in Poland, travels to Vietnam
+   * → DND is active 22:00-06:00 Vietnam time (floating)
+   */
   async isDndActive(userId: string): Promise<DndWindow[]> {
     const windows = await this.getWindows(userId);
     const now = new Date();
-    const currentDay = now.getUTCDay();
-    const currentTime = now.getUTCHours() * 60 + now.getUTCMinutes(); // Convert to minutes
     
-    return windows.filter(window => this.isWindowActive(window, currentDay, currentTime));
+    // Use LOCAL time wherever user currently is
+    const currentDay = getDay(now); // 0=Sunday, 1=Monday, etc.
+    const currentHour = getHours(now);
+    const currentMinute = getMinutes(now);
+    const currentMinutesFromMidnight = currentHour * 60 + currentMinute;
+    
+    return windows.filter(window => this.isWindowActive(window, currentDay, currentMinutesFromMidnight));
   }
 
-  private isWindowActive(window: DndWindow, currentDay: number, currentTime: number): boolean {
+  private isWindowActive(window: DndWindow, currentDay: number, currentMinutesFromMidnight: number): boolean {
     // Check if current day is in the window's days
     if (!window.daysOfWeek.includes(currentDay)) return false;
     
@@ -72,9 +97,9 @@ export class DndWindowsService {
     
     // Handle cross-midnight windows
     if (endMinutes < startMinutes) {
-      return currentTime >= startMinutes || currentTime <= endMinutes;
+      return currentMinutesFromMidnight >= startMinutes || currentMinutesFromMidnight <= endMinutes;
     } else {
-      return currentTime >= startMinutes && currentTime <= endMinutes;
+      return currentMinutesFromMidnight >= startMinutes && currentMinutesFromMidnight <= endMinutes;
     }
   }
 

@@ -27,14 +27,15 @@ export interface UserPreference {
 
 export type NotificationChannel = 'email' | 'sms' | 'push';
 
-// DND window types
+// DND window types - Floating Time Approach
 export interface DndWindow {
   userId: string;
   windowId?: string;
-  daysOfWeek: number[]; // 0 = Sunday, 1 = Monday, etc.
-  startTime: string; // HH:MM format
-  endTime: string; // HH:MM format
-  timezone: string;
+  daysOfWeek: number[]; // 0 = Sunday, 1 = Monday, etc. (floating - follows user wherever they are)
+  startTime: string; // HH:MM format (floating time - always local to user)
+  endTime: string; // HH:MM format (floating time - always local to user)
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 // API response types

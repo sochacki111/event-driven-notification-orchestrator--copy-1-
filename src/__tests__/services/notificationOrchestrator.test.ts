@@ -124,8 +124,7 @@ describe('NotificationOrchestrator', () => {
         windowId: 'dnd_1',
         daysOfWeek: [2], // Tuesday
         startTime: '09:00',
-        endTime: '17:00',
-        timezone: 'UTC'
+        endTime: '17:00'
       };
 
       mockUserPreferencesService.getPreference.mockResolvedValueOnce(mockPreferences);

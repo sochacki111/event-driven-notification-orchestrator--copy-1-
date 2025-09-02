@@ -185,7 +185,7 @@ describe('API Integration Tests', () => {
           daysOfWeek: [2], // Tuesday
           startTime: '09:00',
           endTime: '17:00',
-          timezone: 'UTC'
+  
         }] });
 
       const response = await request(app.server)
@@ -311,8 +311,8 @@ describe('API Integration Tests', () => {
         userId: 'usr_abcde',
         daysOfWeek: [1, 2, 3],
         startTime: '22:00',
-        endTime: '06:00',
-        timezone: 'UTC'
+        endTime: '06:00'
+
       };
 
       mockDynamodb.send.mockResolvedValueOnce({});
@@ -324,7 +324,9 @@ describe('API Integration Tests', () => {
 
       expect(response.body).toEqual({
         ...dndWindow,
-        windowId: expect.any(String)
+        windowId: expect.any(String),
+        createdAt: expect.any(String),
+        updatedAt: expect.any(String)
       });
     });
 
@@ -335,8 +337,8 @@ describe('API Integration Tests', () => {
           windowId: 'dnd_1', 
           daysOfWeek: [1], 
           startTime: '22:00', 
-          endTime: '06:00', 
-          timezone: 'UTC' 
+          endTime: '06:00' 
+   
         }
       ];
 
@@ -355,8 +357,8 @@ describe('API Integration Tests', () => {
         windowId: 'dnd_1',
         daysOfWeek: [1, 2, 3, 4],
         startTime: '21:00',
-        endTime: '06:00',
-        timezone: 'UTC'
+        endTime: '06:00'
+
       };
 
       mockDynamodb.send.mockResolvedValueOnce({});
@@ -366,7 +368,10 @@ describe('API Integration Tests', () => {
         .send(dndWindow)
         .expect(200);
 
-      expect(response.body).toEqual(dndWindow);
+      expect(response.body).toEqual({
+        ...dndWindow,
+        updatedAt: expect.any(String)
+      });
     });
 
     test('DELETE /api/v1/dnd-windows/:userId/:windowId should delete DND window', async () => {

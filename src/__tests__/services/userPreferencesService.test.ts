@@ -2,10 +2,10 @@ import { UserPreferencesService } from '../../services/userPreferencesService';
 import { UserPreference, NotificationChannel } from '../../types';
 import { PutCommand, GetCommand, QueryCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
 
-// Mock DynamoDB client with proper typing
+
 const mockDynamodb = {
   send: jest.fn()
-} as any; // Using any to bypass strict typing for test mocks
+} as any; 
 
 describe('UserPreferencesService', () => {
   let service: UserPreferencesService;

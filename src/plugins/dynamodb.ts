@@ -22,11 +22,11 @@ async function dynamodbPlugin(fastify: FastifyInstance) {
 
   const docClient = DynamoDBDocumentClient.from(client);
 
-  // Store the client in fastify instance
+  
   fastify.decorate('dynamodb', docClient);
   fastify.decorate('dynamodbClient', client);
 
-  // Create tables if they don't exist (for local development)
+  
   if (process.env['NODE_ENV'] === 'development') {
     try {
       await createTablesIfNotExist(docClient, client);
@@ -73,7 +73,7 @@ async function createTablesIfNotExist(docClient: DynamoDBDocumentClient, client:
     } catch (error: any) {
       if (error.name === 'ResourceNotFoundException') {
         console.log(`Creating table ${table.TableName}...`);
-        // Use docClient for CreateTableCommand
+        
         await docClient.send(new CreateTableCommand(table));
         console.log(`Table ${table.TableName} created successfully`);
       } else {

@@ -10,7 +10,7 @@ export class NotificationOrchestrator {
 
   async processEvent(event: Event): Promise<EventDecision> {
     try {
-      // Get user preferences for this event type
+      
       const preference = await this.userPreferencesService.getPreference(event.userId, event.eventType);
       
       if (!preference || !preference.enabled) {
@@ -22,7 +22,7 @@ export class NotificationOrchestrator {
         };
       }
 
-      // Check if DND is active
+      
       const dndWindows = await this.dndWindowsService.isDndActive(event.userId);
       if (dndWindows.length > 0) {
         return {
@@ -33,7 +33,7 @@ export class NotificationOrchestrator {
         };
       }
 
-      // Check if channels are configured
+      
       if (!preference.channels || preference.channels.length === 0) {
         return {
           decision: 'DO_NOT_NOTIFY',
@@ -43,7 +43,7 @@ export class NotificationOrchestrator {
         };
       }
 
-      // Process notification
+      
       return {
         decision: 'PROCESS_NOTIFICATION',
         eventId: event.eventId,

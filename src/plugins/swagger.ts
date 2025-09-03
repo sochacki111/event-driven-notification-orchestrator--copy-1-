@@ -2,7 +2,7 @@ import fp from 'fastify-plugin';
 import { FastifyInstance } from 'fastify';
 
 async function swaggerPlugin(fastify: FastifyInstance) {
-  // Register Swagger for OpenAPI spec generation
+  
   await fastify.register(require('@fastify/swagger'), {
     openapi: {
       openapi: '3.0.0',
@@ -34,7 +34,7 @@ async function swaggerPlugin(fastify: FastifyInstance) {
     }
   });
 
-  // Register Swagger UI for interactive documentation
+  
   await fastify.register(require('@fastify/swagger-ui'), {
     routePrefix: '/docs',
     uiConfig: {

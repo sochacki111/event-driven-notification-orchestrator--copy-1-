@@ -3,7 +3,7 @@ import { UserPreferencesService } from '../../services/userPreferencesService';
 import { DndWindowsService } from '../../services/dndWindowsService';
 import { Event, UserPreference, DndWindow, NotificationChannel } from '../../types';
 
-// Mock the service classes
+
 jest.mock('../../services/userPreferencesService');
 jest.mock('../../services/dndWindowsService');
 
@@ -45,7 +45,7 @@ describe('NotificationOrchestrator', () => {
       };
 
       mockUserPreferencesService.getPreference.mockResolvedValueOnce(mockPreferences);
-      mockDndWindowsService.isDndActive.mockResolvedValueOnce([]); // No active DND windows
+      mockDndWindowsService.isDndActive.mockResolvedValueOnce([]); 
 
       const result = await orchestrator.processEvent(mockEvent);
 
@@ -122,7 +122,7 @@ describe('NotificationOrchestrator', () => {
       const mockActiveDndWindow: DndWindow = {
         userId: 'usr_abcde',
         windowId: 'dnd_1',
-        daysOfWeek: [2], // Tuesday
+        daysOfWeek: [2], 
         startTime: '09:00',
         endTime: '17:00'
       };

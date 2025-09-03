@@ -4,7 +4,7 @@ import Joi from 'joi';
 import { Event, UserPreference, DndWindow, EventType } from '../types';
 
 async function validationPlugin(fastify: FastifyInstance) {
-  // Valid event types
+  
   const validEventTypes: EventType[] = [
     'item_shipped',
     'invoice_generated', 
@@ -16,7 +16,7 @@ async function validationPlugin(fastify: FastifyInstance) {
     'subscription_renewed'
   ];
 
-  // Event schema
+  
   const eventSchema = Joi.object<Event>({
     eventId: Joi.string().required(),
     userId: Joi.string().required(),
@@ -25,7 +25,7 @@ async function validationPlugin(fastify: FastifyInstance) {
     payload: Joi.object().required()
   });
 
-  // User preference schema
+  
   const userPreferenceSchema = Joi.object<UserPreference>({
     userId: Joi.string().required(),
     eventType: Joi.string().valid(...validEventTypes).required(),
@@ -33,7 +33,7 @@ async function validationPlugin(fastify: FastifyInstance) {
     channels: Joi.array().items(Joi.string().valid('email', 'sms', 'push')).min(1).required()
   });
 
-  // DND window schema (floating time - always local to user)
+  
   const dndWindowSchema = Joi.object<DndWindow>({
     userId: Joi.string().required(),
     windowId: Joi.string().optional(),
@@ -44,7 +44,7 @@ async function validationPlugin(fastify: FastifyInstance) {
     updatedAt: Joi.string().isoDate().optional()
   });
 
-  // Add schemas to fastify
+  
   fastify.addSchema({
     $id: 'event',
     type: 'object',
@@ -93,7 +93,7 @@ async function validationPlugin(fastify: FastifyInstance) {
     required: ['userId', 'daysOfWeek', 'startTime', 'endTime']
   });
 
-  // Store schemas for use in routes
+  
   fastify.decorate('schemas', {
     event: eventSchema,
     userPreference: userPreferenceSchema,

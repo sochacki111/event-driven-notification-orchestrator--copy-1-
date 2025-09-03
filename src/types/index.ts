@@ -1,4 +1,4 @@
-// Event types
+
 export type EventType = 
   | 'item_shipped' 
   | 'invoice_generated' 
@@ -17,7 +17,7 @@ export interface Event {
   payload: Record<string, any>;
 }
 
-// User preference types
+
 export interface UserPreference {
   userId: string;
   eventType: EventType;
@@ -27,18 +27,18 @@ export interface UserPreference {
 
 export type NotificationChannel = 'email' | 'sms' | 'push';
 
-// DND window types - Floating Time Approach
+
 export interface DndWindow {
   userId: string;
   windowId?: string;
-  daysOfWeek: number[]; // 0 = Sunday, 1 = Monday, etc. (floating - follows user wherever they are)
-  startTime: string; // HH:MM format (floating time - always local to user)
-  endTime: string; // HH:MM format (floating time - always local to user)
+  daysOfWeek: number[]; 
+  startTime: string; 
+  endTime: string; 
   createdAt?: string;
   updatedAt?: string;
 }
 
-// API response types
+
 export interface EventDecision {
   decision: 'PROCESS_NOTIFICATION' | 'DO_NOT_NOTIFY';
   eventId: string;
@@ -53,7 +53,7 @@ export interface DndStatus {
   activeWindows: DndWindow[];
 }
 
-// Service interfaces
+
 export interface UserPreferencesService {
   setPreference(preference: UserPreference): Promise<UserPreference>;
   getPreference(userId: string, eventType: string): Promise<UserPreference | null>;
@@ -74,13 +74,13 @@ export interface NotificationOrchestrator {
   processEvent(event: Event): Promise<EventDecision>;
 }
 
-// Fastify plugin types
+
 export interface FastifyDynamoDB {
   dynamodb: any;
   dynamodbClient: any;
 }
 
-// Health check types
+
 export interface HealthResponse {
   status: 'healthy' | 'unhealthy';
   timestamp: string;

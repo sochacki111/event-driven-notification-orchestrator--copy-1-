@@ -14,7 +14,7 @@ interface PreferenceParams {
 export default async function preferenceRoutes(fastify: FastifyInstance) {
   const userPreferencesService = new UserPreferencesService(fastify.dynamodb);
 
-  // POST /api/v1/preferences
+  
   fastify.post<PreferenceRequest>('/', {
     schema: {
       // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
@@ -53,7 +53,7 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // GET /api/v1/preferences/:userId
+  
   fastify.get<{ Params: { userId: string } }>('/:userId', {
     schema: {
       // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
@@ -94,7 +94,7 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // GET /api/v1/preferences/:userId/:eventType
+  
   fastify.get<{ Params: PreferenceParams }>('/:userId/:eventType', {
     schema: {
       // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
@@ -148,7 +148,7 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // PUT /api/v1/preferences/:userId/:eventType
+  
   fastify.put<{ Params: PreferenceParams; Body: UserPreference }>('/:userId/:eventType', {
     schema: {
       // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
@@ -196,7 +196,7 @@ export default async function preferenceRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // DELETE /api/v1/preferences/:userId/:eventType
+  
   fastify.delete<{ Params: PreferenceParams }>('/:userId/:eventType', {
     schema: {
       // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type

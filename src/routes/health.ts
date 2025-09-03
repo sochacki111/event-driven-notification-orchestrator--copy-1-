@@ -3,7 +3,7 @@ import { ListTablesCommand } from '@aws-sdk/client-dynamodb';
 import { HealthResponse, ReadyResponse } from '../types';
 
 export default async function healthRoutes(fastify: FastifyInstance) {
-  // GET /health
+  
   fastify.get('/', {
     schema: {
       // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
@@ -20,7 +20,7 @@ export default async function healthRoutes(fastify: FastifyInstance) {
         }
       }
     }
-  }, async (_request, reply: FastifyReply) => { // _request to ignore unused parameter
+  }, async (_request, reply: FastifyReply) => { 
     const response: HealthResponse = {
       status: 'healthy',
       timestamp: new Date().toISOString(),
@@ -31,7 +31,7 @@ export default async function healthRoutes(fastify: FastifyInstance) {
     return reply.status(200).send(response);
   });
 
-  // GET /health/ready
+  
   fastify.get('/ready', {
     schema: {
       // @ts-ignore: tags property is valid for OpenAPI but not in FastifySchema type
@@ -56,9 +56,9 @@ export default async function healthRoutes(fastify: FastifyInstance) {
         }
       }
     }
-  }, async (_request, reply: FastifyReply) => { // _request to ignore unused parameter
+  }, async (_request, reply: FastifyReply) => { 
     try {
-      // Check DynamoDB connection using ListTablesCommand
+      
       await fastify.dynamodbClient.send(new ListTablesCommand({}));
 
       const response: ReadyResponse = {

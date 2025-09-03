@@ -13,7 +13,7 @@ export default async function eventRoutes(fastify: FastifyInstance) {
   const dndWindowsService = new DndWindowsService(fastify.dynamodb);
   const orchestrator = new NotificationOrchestrator(userPreferencesService, dndWindowsService);
 
-  // POST /api/v1/events
+  
   fastify.post<EventRequest>('/', {
     schema: {
       body: { $ref: 'event' },

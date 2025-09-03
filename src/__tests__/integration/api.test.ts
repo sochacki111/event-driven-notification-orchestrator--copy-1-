@@ -3,29 +3,29 @@ import fastify, { FastifyInstance } from 'fastify';
 import request from 'supertest';
 import { Event, UserPreference, DndWindow, NotificationChannel } from '../../types';
 
-// Mock DynamoDB for integration tests
+
 const mockDynamodb = {
   send: jest.fn()
-} as any; // Using any to bypass strict typing for test mocks
+} as any; 
 
 const mockDynamodbClient = {
   send: jest.fn()
-} as any; // Using any to bypass strict typing for test mocks
+} as any; 
 
-// Create a test server instance
+
 const createTestServer = async (): Promise<FastifyInstance> => {
   const app = fastify({
     logger: false
   });
 
-  // Mock DynamoDB - using any to bypass strict typing for tests
+  
   app.decorate('dynamodb', mockDynamodb);
   app.decorate('dynamodbClient', mockDynamodbClient);
 
-  // Register validation plugin first
+  
   await app.register(import('../../plugins/validation'));
 
-  // Register routes
+  
   await app.register(import('../../routes/events'), { prefix: '/api/v1/events' });
   await app.register(import('../../routes/preferences'), { prefix: '/api/v1/preferences' });
   await app.register(import('../../routes/dndWindows'), { prefix: '/api/v1/dnd-windows' });
@@ -105,7 +105,7 @@ describe('API Integration Tests', () => {
         }
       };
 
-      // Mock successful preference lookup and no DND
+      
       mockDynamodb.send
         .mockResolvedValueOnce({ Item: { enabled: true, channels: ['email', 'push'] } })
         .mockResolvedValueOnce({ Items: [] });
@@ -156,9 +156,9 @@ describe('API Integration Tests', () => {
         payload: {}
       };
 
-      // Mock current time to be Tuesday 10:00 AM UTC (within DND window)
+      
       const originalDate = Date;
-      const mockDate = new Date('2024-05-28T10:00:00Z'); // Tuesday
+      const mockDate = new Date('2024-05-28T10:00:00Z'); 
       global.Date = class extends originalDate {
         constructor() {
           super();
@@ -168,7 +168,7 @@ describe('API Integration Tests', () => {
           return mockDate.getTime();
         }
         override getUTCDay() {
-          return 2; // Tuesday
+          return 2; 
         }
         override getUTCHours() {
           return 10;
@@ -182,7 +182,7 @@ describe('API Integration Tests', () => {
         .mockResolvedValueOnce({ Item: { enabled: true, channels: ['email'] } })
         .mockResolvedValueOnce({ Items: [{ 
           windowId: 'dnd_1',
-          daysOfWeek: [2], // Tuesday
+          daysOfWeek: [2], 
           startTime: '09:00',
           endTime: '17:00',
   
@@ -200,7 +200,7 @@ describe('API Integration Tests', () => {
         reason: 'DND_ACTIVE'
       });
 
-      // Restore original Date
+      
       global.Date = originalDate;
     });
 
@@ -383,7 +383,7 @@ describe('API Integration Tests', () => {
     });
 
     test('GET /api/v1/dnd-windows/:userId/status should return DND status', async () => {
-      mockDynamodb.send.mockResolvedValueOnce({ Items: [] }); // No DND windows
+      mockDynamodb.send.mockResolvedValueOnce({ Items: [] }); 
 
       const response = await request(app.server)
         .get('/api/v1/dnd-windows/usr_abcde/status')

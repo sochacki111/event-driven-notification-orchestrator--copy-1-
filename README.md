@@ -32,11 +32,8 @@ A microservice for managing user notification preferences and processing events 
 npm run dev
 ```
 
-### Production Mode
-```bash
-npm run build
-npm start
-```
+### Demo + database seed
+./scripts/demo.sh
 
 The application will be available at `http://localhost:3000`
 
@@ -63,3 +60,9 @@ Check if the service is running:
 ```bash
 curl http://localhost:3000/health
 ```
+
+## Potential Improvements
+
+### 1. DynamoDB Single Table Design
+### 2. Dependency Injection
+### 3. Vertical Slice Architecture
